@@ -1,12 +1,12 @@
 dependencies:
 - name: redis
   repository: https://charts.bitnami.com/bitnami
-  version: 28.3.17
+  version: 28.3.19
 - name: postgresql
   repository: https://charts.bitnami.com/bitnami
-  version: 18.12.30
+  version: 18.12.32
 - name: minio
   repository: https://charts.min.io/
   version: 5.4.0
-digest: sha256:e192c0ecf4b476c3687a2d445d81bc2612dbc818b3d1d30b871c29bdbb294dcc
-generated: "2026-11-30T02:50:53.748860838Z"
+digest: sha256:ce09e82ea905c51c8d13948e18d81914a10628cc9b7468b8701ed73664a6a553
+generated: "2026-12-06T02:50:31.492036787Z"
