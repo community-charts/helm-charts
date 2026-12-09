@@ -47,7 +47,7 @@ spec:
       {{- if .Values.webhook.runtimeClassName }}
       runtimeClassName: {{ .Values.webhook.runtimeClassName }}
       {{- end }}
-      {{- if or .Values.webhook.waitMainNodeReady.enabled .Values.webhook.mcp.initContainers  }}
+      {{- if or .Values.webhook.waitMainNodeReady.enabled .Values.nodes.external.packages .Values.webhook.mcp.initContainers }}
       initContainers:
       {{- end }}
         {{- if .Values.webhook.waitMainNodeReady.enabled }}
@@ -73,6 +73,9 @@ spec:
             limits:
               cpu: "100m"
               memory: "64Mi"
+        {{- end }}
+        {{- if .Values.nodes.external.packages }}
+        {{- include "n8n.webhook.npmInstallInitContainer" . | nindent 8 }}
         {{- end }}
       {{- with .Values.webhook.mcp.initContainers }}
         {{- toYaml . | nindent 8 }}
@@ -226,6 +229,16 @@ spec:
           emptyDir: {}
         - name: data
           emptyDir: {}
+      {{- if .Values.nodes.external.packages }}
+        - name: npm-home
+          emptyDir: {}
+      {{- end }}
+      {{- if and .Values.nodes.external.packages .Values.npmRegistry.enabled }}
+        - name: npmrc
+          secret:
+            secretName: {{ default (printf "%s-npm-registry-secret" (include "n8n.fullname" .)) .Values.npmRegistry.secretName | quote }}
+            optional: true
+      {{- end }}
       {{- if eq (include "n8n.postgres.ssl.hasCA" .) "true" }}
         - name: pg-ssl-ca
           secret:

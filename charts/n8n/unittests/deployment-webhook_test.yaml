@@ -1800,3 +1800,115 @@ tests:
           path: spec.revisionHistoryLimit
           value: 0
         template: deployment-webhook.yaml
+
+  - it: should not add the npm-install init container when no external packages are set
+    asserts:
+      - notExists:
+          path: spec.template.spec.initContainers
+        template: deployment-webhook.yaml
+
+  - it: should install external packages into the data volume with an npm-install init container
+    set:
+      nodes:
+        external:
+          packages:
+            - "n8n-nodes-dust@0.1.71"
+            - "moment@2.29.4"
+    asserts:
+      - equal:
+          path: spec.template.spec.initContainers[0].name
+          value: npm-install
+        template: deployment-webhook.yaml
+      - matchRegex:
+          path: spec.template.spec.initContainers[0].args[0]
+          pattern: export COMMUNITY_PACKAGES="n8n-nodes-dust@0\.1\.71"
+        template: deployment-webhook.yaml
+      - matchRegex:
+          path: spec.template.spec.initContainers[0].args[0]
+          pattern: export NON_COMMUNITY_PACKAGES="moment@2\.29\.4"
+        template: deployment-webhook.yaml
+      - contains:
+          path: spec.template.spec.initContainers[?(@.name == "npm-install")].volumeMounts
+          content:
+            name: data
+            mountPath: "/npmdata"
+            readOnly: false
+          any: true
+        template: deployment-webhook.yaml
+      - contains:
+          path: spec.template.spec.initContainers[?(@.name == "npm-install")].volumeMounts
+          content:
+            name: data
+            mountPath: "/nodesdata/nodes"
+            subPath: nodes
+            readOnly: false
+          any: true
+        template: deployment-webhook.yaml
+      - contains:
+          path: spec.template.spec.containers[?(@.name == "n8n-webhook")].volumeMounts
+          content:
+            name: data
+            mountPath: /home/node/.n8n
+          any: true
+        template: deployment-webhook.yaml
+      - contains:
+          path: spec.template.spec.volumes
+          content:
+            name: npm-home
+            emptyDir: {}
+          any: true
+        template: deployment-webhook.yaml
+
+  - it: should mount the npm registry config in the npm-install init container when enabled
+    set:
+      nodes:
+        external:
+          packages:
+            - "n8n-nodes-dust@0.1.71"
+      npmRegistry:
+        enabled: true
+    asserts:
+      - contains:
+          path: spec.template.spec.initContainers[?(@.name == "npm-install")].volumeMounts
+          content:
+            name: npmrc
+            mountPath: "/home/node/.npmrc"
+            subPath: "npmrc"
+            readOnly: true
+          any: true
+        template: deployment-webhook.yaml
+      - contains:
+          path: spec.template.spec.volumes
+          content:
+            name: npmrc
+            secret:
+              secretName: "n8n-npm-registry-secret"
+              optional: true
+          any: true
+        template: deployment-webhook.yaml
+
+  - it: should run npm-install after wait-for-main and before custom init containers
+    set:
+      nodes:
+        external:
+          packages:
+            - "n8n-nodes-dust@0.1.71"
+      webhook:
+        waitMainNodeReady:
+          enabled: true
+        initContainers:
+          - name: custom
+            image: busybox
+    asserts:
+      - equal:
+          path: spec.template.spec.initContainers[0].name
+          value: wait-for-main
+        template: deployment-webhook.yaml
+      - equal:
+          path: spec.template.spec.initContainers[1].name
+          value: npm-install
+        template: deployment-webhook.yaml
+      - equal:
+          path: spec.template.spec.initContainers[2].name
+          value: custom
+        template: deployment-webhook.yaml

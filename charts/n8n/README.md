@@ -4,7 +4,7 @@
 
 A Helm chart for fair-code workflow automation platform with native AI capabilities. Combine visual building with custom code, self-host or cloud, 400+ integrations.
 
-![Version: 1.24.44](https://img.shields.io/badge/Version-1.24.44-informational?style=flat-square) ![Type: application](https://img.shields.io/badge/Type-application-informational?style=flat-square) ![AppVersion: 2.49.8](https://img.shields.io/badge/AppVersion-2.49.8-informational?style=flat-square)
+![Version: 1.24.45](https://img.shields.io/badge/Version-1.24.45-informational?style=flat-square) ![Type: application](https://img.shields.io/badge/Type-application-informational?style=flat-square) ![AppVersion: 2.49.8](https://img.shields.io/badge/AppVersion-2.49.8-informational?style=flat-square)
 
 ## Official Documentation
 
@@ -933,6 +933,8 @@ nodes:
 ```
 
 The same logic applies to queue-mode workers: when `worker.persistence.enabled: true`, the worker PVC stores community packages; otherwise the dedicated PVC (or emptyDir) is used.
+
+> **Note**: In queue mode with `webhook.mode: queue`, the webhook and MCP webhook pods install the same packages with their own `npm-install` init container. A webhook pod loads the whole workflow before queueing the execution, so it needs every community node the workflow uses. These pods have no persistence: packages go into their `emptyDir` and are re-downloaded on every pod start, and `nodes.external.persistence` does not apply to them.
 
 > **Note**: When `worker.mode: queue` is set and workers do not have their own persistence, the community packages PVC is shared between the main pod and worker pods. Use `accessMode: ReadWriteMany` with a compatible storage class (NFS, CephFS, etc.) if those pods are scheduled on different nodes.
 

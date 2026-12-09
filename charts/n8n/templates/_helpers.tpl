@@ -493,6 +493,50 @@ fi
 {{- end -}}
 
 {{/*
+npm-install init container for the webhook and MCP webhook pods.
+A webhook process loads the whole workflow before it queues the execution, so it needs every node
+type the workflow uses, community nodes included; without them production webhook calls fail with
+"Unrecognized node type". These pods have no persistence: packages go into their "data" emptyDir
+(mounted at /home/node/.n8n), community nodes under its nodes/ directory.
+*/}}
+{{- define "n8n.webhook.npmInstallInitContainer" -}}
+- name: npm-install
+  securityContext:
+    {{- toYaml .Values.securityContext | nindent 4 }}
+  image: "{{ .Values.nodes.initContainer.image.repository }}:{{ .Values.nodes.initContainer.image.tag }}"
+  imagePullPolicy: {{ .Values.nodes.initContainer.image.pullPolicy }}
+  env:
+    - name: NPM_CONFIG_CACHE
+      value: /npmdata/.npm-cache
+  command: ["/bin/sh", "-c"]
+  args:
+    - |
+      {{- include "n8n.npmInstallScript" . | nindent 6 }}
+  volumeMounts:
+    - name: tmp
+      mountPath: /tmp
+    - name: npm-home
+      mountPath: /home/node/.npm
+    {{- if .Values.npmRegistry.enabled }}
+    - name: npmrc
+      mountPath: "/home/node/.npmrc"
+      subPath: {{ (default "npmrc" .Values.npmRegistry.secretKey) | quote }}
+      readOnly: true
+    {{- end }}
+    - name: data
+      mountPath: "/npmdata"
+      readOnly: false
+    - name: data
+      mountPath: "/nodesdata/nodes"
+      subPath: nodes
+      readOnly: false
+  {{- with .Values.nodes.initContainer.resources }}
+  resources:
+    {{- toYaml . | nindent 4 }}
+  {{- end }}
+{{- end -}}
+
+{{/*
 Check Certificate Authority file defined for the Postgresql SSL connection
 */}}
 {{- define "n8n.postgres.ssl.hasCA" -}}
