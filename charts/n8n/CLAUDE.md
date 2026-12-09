@@ -36,6 +36,7 @@ Community packages are installed by an `npm-install` init container and need to 
 - When `main.persistence.enabled: true` AND default `mountPath` (`/home/node/.n8n`) AND no `subPath`: the init container mounts the **main PVC** twice — at `/npmdata` (full root) and at `/nodesdata/nodes` with `subPath: nodes`. No separate `community-node-modules` volume is created. Packages persist automatically inside the main PVC.
 - Otherwise: a dedicated `community-node-modules` volume is used (emptyDir by default, or a PVC when `nodes.external.persistence.enabled: true`).
 - The same logic applies to worker pods using `worker.persistence`.
+- Webhook and MCP webhook pods (`webhook.mode: queue`) have no persistence. Their `npm-install` init container (helper `n8n.webhook.npmInstallInitContainer`) writes into the pod's `data` emptyDir: the full volume at `/npmdata`, and its `nodes` subPath at `/nodesdata/nodes`. They need the packages because a webhook process loads every node type of a workflow before queueing it.
 
 The `nodes.external.persistence` PVC is only created when the `community-node-modules` volume will actually be used (i.e., when neither the main nor the relevant worker persistence covers the path).
 

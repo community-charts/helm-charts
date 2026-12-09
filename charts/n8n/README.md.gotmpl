@@ -934,6 +934,8 @@ nodes:
 
 The same logic applies to queue-mode workers: when `worker.persistence.enabled: true`, the worker PVC stores community packages; otherwise the dedicated PVC (or emptyDir) is used.
 
+> **Note**: In queue mode with `webhook.mode: queue`, the webhook and MCP webhook pods install the same packages with their own `npm-install` init container. A webhook pod loads the whole workflow before queueing the execution, so it needs every community node the workflow uses. These pods have no persistence: packages go into their `emptyDir` and are re-downloaded on every pod start, and `nodes.external.persistence` does not apply to them.
+
 > **Note**: When `worker.mode: queue` is set and workers do not have their own persistence, the community packages PVC is shared between the main pod and worker pods. Use `accessMode: ReadWriteMany` with a compatible storage class (NFS, CephFS, etc.) if those pods are scheduled on different nodes.
 
 > **Warning**: When `worker.autoscaling.enabled: true`, you **must** either enable `worker.persistence` (which provides per-pod storage via StatefulSet), set `nodes.external.persistence.accessMode: ReadWriteMany`, or leave persistence disabled — scaling workers across nodes with a `ReadWriteOnce` shared PVC will cause mount failures.
