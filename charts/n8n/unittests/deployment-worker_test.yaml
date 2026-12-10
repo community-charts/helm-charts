@@ -2445,6 +2445,32 @@ tests:
           value: my-runtime-class
         template: deployment-worker.yaml
 
+  - it: should not set terminationGracePeriodSeconds when worker.terminationGracePeriodSeconds is not set
+    asserts:
+      - notExists:
+          path: spec.template.spec.terminationGracePeriodSeconds
+        template: deployment-worker.yaml
+
+  - it: should set terminationGracePeriodSeconds when worker.terminationGracePeriodSeconds is defined
+    set:
+      worker:
+        terminationGracePeriodSeconds: 630
+    asserts:
+      - equal:
+          path: spec.template.spec.terminationGracePeriodSeconds
+          value: 630
+        template: deployment-worker.yaml
+
+  - it: should set terminationGracePeriodSeconds to 0 when worker.terminationGracePeriodSeconds is 0
+    set:
+      worker:
+        terminationGracePeriodSeconds: 0
+    asserts:
+      - equal:
+          path: spec.template.spec.terminationGracePeriodSeconds
+          value: 0
+        template: deployment-worker.yaml
+
   - it: should match snapshot of default values
     release:
       name: n8n

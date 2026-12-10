@@ -684,6 +684,9 @@ worker:
   # -- Runtime class name for the worker pod. For more information checkout: https://kubernetes.io/docs/concepts/containers/runtime-class/
   runtimeClassName: ""
 
+  # -- Termination grace period in seconds for the worker pod. Set it above `gracefulShutdownTimeout` so workers can finish running executions before they are killed. When unset (null), the Kubernetes default (30s) applies. For more information checkout: https://kubernetes.io/docs/concepts/workloads/pods/pod-lifecycle/#pod-termination
+  terminationGracePeriodSeconds: ~
+
 # -- Webhook node configurations
 webhook:
   # -- Use `regular` to use main node as webhook node, or use `queue` to have webhook nodes

@@ -51,6 +51,9 @@ spec:
       {{- if .Values.worker.runtimeClassName }}
       runtimeClassName: {{ .Values.worker.runtimeClassName }}
       {{- end }}
+      {{- if not (kindIs "invalid" .Values.worker.terminationGracePeriodSeconds) }}
+      terminationGracePeriodSeconds: {{ .Values.worker.terminationGracePeriodSeconds }}
+      {{- end }}
       {{- if or .Values.worker.waitMainNodeReady.enabled .Values.nodes.external.packages .Values.worker.initContainers  }}
       initContainers:
       {{- end }}
