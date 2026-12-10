@@ -4387,6 +4387,13 @@
           "required": [],
           "title": "runtimeClassName",
           "type": "string"
+        },
+        "terminationGracePeriodSeconds": {
+          "default": null,
+          "description": "Termination grace period in seconds for the worker pod. Set it above gracefulShutdownTimeout so workers can finish running executions before they are killed. When unset (null), the Kubernetes default (30s) applies. For more information checkout: https://kubernetes.io/docs/concepts/workloads/pods/pod-lifecycle/#pod-termination",
+          "minimum": 0,
+          "title": "terminationGracePeriodSeconds",
+          "type": ["integer", "null"]
         }
       },
       "required": ["mode", "count", "concurrency", "allNodes", "autoscaling", "resources", "startupProbe", "livenessProbe", "readinessProbe", "forceToUseStatefulset", "persistence", "extraEnvVars", "extraEnv", "extraSecretNamesForEnvFrom", "volumes", "volumeMounts", "pdb", "waitMainNodeReady", "initContainers", "extraContainers", "affinity", "hostAliases", "runtimeClassName"],
