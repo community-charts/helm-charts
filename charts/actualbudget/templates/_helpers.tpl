@@ -72,3 +72,14 @@ Create the container image string with optional digest
 {{- printf "%s:%s" .Values.image.repository $tag -}}
 {{- end -}}
 {{- end }}
+
+{{/*
+Whether the OpenID resources should be rendered. Requires an exposed route
+(Ingress or Gateway API HTTPRoute), openid login and app version >= 25.1.0.
+Renders "true" or an empty string.
+*/}}
+{{- define "actualbudget.openidEnabled" -}}
+{{- if and (or .Values.ingress.enabled .Values.httpRoute.enabled) (eq .Values.login.method "openid") (contains "openid" (.Values.login.allowedLoginMethods | join ",")) (semverCompare ">=25.1.0" (ternary .Chart.AppVersion .Values.image.tag (eq .Values.image.tag ""))) -}}
+true
+{{- end -}}
+{{- end }}

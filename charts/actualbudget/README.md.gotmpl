@@ -56,15 +56,34 @@ persistence:
   existingClaim: actualbudget-volume
 ```
 
+## Gateway API
+
+Instead of (or next to) an Ingress, the chart can create a [Gateway API](https://gateway-api.sigs.k8s.io/) `HTTPRoute` that attaches to an existing `Gateway`. The Gateway API CRDs and a Gateway must already exist in the cluster.
+
+```yaml
+httpRoute:
+  enabled: true
+  parentRefs:
+    - name: my-gateway
+      namespace: gateway-system
+      sectionName: https
+  hostnames:
+    - actualbudget.example.com
+```
+
+The default rule matches path prefix `/` and forwards to the chart Service. Each entry in `httpRoute.rules` may set `matches`, `filters` and `timeouts`; the backend is always the chart Service.
+
 ## Configuring OpenID Connect
 
 The `actualbudget` Helm chart supports OpenID Connect (OIDC) for authentication with providers like Keycloak or Auth0. Please find full tested providers from [here](https://actualbudget.org/docs/config/oauth-auth/#tested-providers). Configure the `login.openid` settings in `values.yaml` or a `secrets.yaml` file to enable it. See the [Values](#values) table for all options, including `login.openid.tokenExpiration` (valid values: `"never"`, `"openid-provider"`, or seconds like `3600`).
 
 > **Important:** OIDC requires **all four** of these conditions to be true or it silently does nothing:
-> 1. `ingress.enabled: true`
+> 1. `ingress.enabled: true` or `httpRoute.enabled: true`
 > 2. `login.method: "openid"`
 > 3. `"openid"` present in `login.allowedLoginMethods`
 > 4. App version ≥ `25.1.0`
+
+> When only `httpRoute` is used, `ACTUAL_OPENID_SERVER_HOSTNAME` is built as `https://` plus the first entry of `httpRoute.hostnames`. If both are enabled, the first `ingress.hosts` entry is used.
 
 ### Example Configuration
 

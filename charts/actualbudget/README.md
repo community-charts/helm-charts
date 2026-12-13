@@ -4,7 +4,7 @@
 
 A local-first personal finance app
 
-![Version: 1.9.6](https://img.shields.io/badge/Version-1.9.6-informational?style=flat-square) ![Type: application](https://img.shields.io/badge/Type-application-informational?style=flat-square) ![AppVersion: 26.11.0](https://img.shields.io/badge/AppVersion-26.11.0-informational?style=flat-square)
+![Version: 1.10.0](https://img.shields.io/badge/Version-1.10.0-informational?style=flat-square) ![Type: application](https://img.shields.io/badge/Type-application-informational?style=flat-square) ![AppVersion: 26.11.0](https://img.shields.io/badge/AppVersion-26.11.0-informational?style=flat-square)
 
 ## Official Documentation
 
@@ -56,15 +56,34 @@ persistence:
   existingClaim: actualbudget-volume
 ```
 
+## Gateway API
+
+Instead of (or next to) an Ingress, the chart can create a [Gateway API](https://gateway-api.sigs.k8s.io/) `HTTPRoute` that attaches to an existing `Gateway`. The Gateway API CRDs and a Gateway must already exist in the cluster.
+
+```yaml
+httpRoute:
+  enabled: true
+  parentRefs:
+    - name: my-gateway
+      namespace: gateway-system
+      sectionName: https
+  hostnames:
+    - actualbudget.example.com
+```
+
+The default rule matches path prefix `/` and forwards to the chart Service. Each entry in `httpRoute.rules` may set `matches`, `filters` and `timeouts`; the backend is always the chart Service.
+
 ## Configuring OpenID Connect
 
 The `actualbudget` Helm chart supports OpenID Connect (OIDC) for authentication with providers like Keycloak or Auth0. Please find full tested providers from [here](https://actualbudget.org/docs/config/oauth-auth/#tested-providers). Configure the `login.openid` settings in `values.yaml` or a `secrets.yaml` file to enable it. See the [Values](#values) table for all options, including `login.openid.tokenExpiration` (valid values: `"never"`, `"openid-provider"`, or seconds like `3600`).
 
 > **Important:** OIDC requires **all four** of these conditions to be true or it silently does nothing:
-> 1. `ingress.enabled: true`
+> 1. `ingress.enabled: true` or `httpRoute.enabled: true`
 > 2. `login.method: "openid"`
 > 3. `"openid"` present in `login.allowedLoginMethods`
 > 4. App version ≥ `25.1.0`
+
+> When only `httpRoute` is used, `ACTUAL_OPENID_SERVER_HOSTNAME` is built as `https://` plus the first entry of `httpRoute.hostnames`. If both are enabled, the first `ingress.hosts` entry is used.
 
 ### Example Configuration
 
@@ -157,6 +176,12 @@ helm upgrade [RELEASE_NAME] community-charts/actualbudget
 | files.server | string | `"/data/server-files"` | The server will put an account.sqlite file in this directory, which will contain the (hashed) server password, a list of all the budget files the server knows about, and the active session token (along with anything else the server may want to store in the future). For more information checkout: https://actualbudget.org/docs/config/#serverfiles |
 | files.user | string | `"/data/user-files"` | The server will put all the budget files in this directory as binary blobs. For more information checkout: https://actualbudget.org/docs/config/#userfiles |
 | fullnameOverride | string | `""` |  |
+| httpRoute | object | `{"annotations":{},"enabled":false,"hostnames":[],"parentRefs":[],"rules":[{"matches":[{"path":{"type":"PathPrefix","value":"/"}}]}]}` | This block is for setting up a Gateway API HTTPRoute. For more information see: https://gateway-api.sigs.k8s.io/api-types/httproute/. Requires the Gateway API CRDs and an existing Gateway. |
+| httpRoute.annotations | object | `{}` | Annotations to add to the HTTPRoute. |
+| httpRoute.enabled | bool | `false` | Enable creation of an HTTPRoute that sends traffic to the chart Service. |
+| httpRoute.hostnames | list | `[]` | Hostnames matched by the HTTPRoute (spec.hostnames). The first entry is also used to build the OpenID server hostname (https) when `ingress.enabled` is false. |
+| httpRoute.parentRefs | list | `[]` | Gateways the HTTPRoute attaches to (spec.parentRefs). Set `name` (and optionally `namespace` / `sectionName`) of your Gateway. |
+| httpRoute.rules | list | `[{"matches":[{"path":{"type":"PathPrefix","value":"/"}}]}]` | Routing rules. The backendRef always points at the chart Service, so only `matches`, `filters` and `timeouts` are read from each rule. |
 | image.digest | string | `""` | Image digest in the format sha256:<hex>. When set, overrides the tag for immutable pulls. |
 | image.pullPolicy | string | `"IfNotPresent"` | This sets the pull policy for images. |
 | image.repository | string | `"actualbudget/actual-server"` | The docker image repository to use |
