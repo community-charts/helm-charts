@@ -264,6 +264,6 @@ helm unittest --strict --file 'unittests/**/*.yaml' charts/actualbudget
 
 ## Maintainers
 
-| Name | Email | URL |
+| Name | Email | Url |
 | ---- | ------ | --- |
 | burakince | <burak.ince@linux.org.tr> | <https://www.burakince.com> |
