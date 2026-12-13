@@ -154,6 +154,27 @@ ingress:
   #    hosts:
   #      - actualbudget.local
 
+# -- This block is for setting up a Gateway API HTTPRoute. For more information see: https://gateway-api.sigs.k8s.io/api-types/httproute/. Requires the Gateway API CRDs and an existing Gateway.
+httpRoute:
+  # -- Enable creation of an HTTPRoute that sends traffic to the chart Service.
+  enabled: false
+  # -- Annotations to add to the HTTPRoute.
+  annotations: {}
+  # -- Gateways the HTTPRoute attaches to (spec.parentRefs). Set `name` (and optionally `namespace` / `sectionName`) of your Gateway.
+  parentRefs: []
+    # - name: my-gateway
+    #   namespace: gateway-system
+    #   sectionName: https
+  # -- Hostnames matched by the HTTPRoute (spec.hostnames). The first entry is also used to build the OpenID server hostname (https) when `ingress.enabled` is false.
+  hostnames: []
+    # - actualbudget.example.com
+  # -- Routing rules. The backendRef always points at the chart Service, so only `matches`, `filters` and `timeouts` are read from each rule.
+  rules:
+    - matches:
+        - path:
+            type: PathPrefix
+            value: /
+
 # -- Extra environment variables. For more information checkout: https://actualbudget.org/docs/config/
 extraEnvVars: {}
 

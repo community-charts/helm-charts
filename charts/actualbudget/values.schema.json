@@ -462,6 +462,73 @@
       "title": "ingress",
       "type": "object"
     },
+    "httpRoute": {
+      "additionalProperties": false,
+      "description": "This block is for setting up a Gateway API HTTPRoute. For more information see: https://gateway-api.sigs.k8s.io/api-types/httproute/",
+      "properties": {
+        "enabled": {
+          "default": false,
+          "description": "Enable creation of an HTTPRoute.",
+          "title": "enabled",
+          "type": "boolean"
+        },
+        "annotations": {
+          "additionalProperties": true,
+          "default": {},
+          "description": "Annotations to add to the HTTPRoute.",
+          "title": "annotations",
+          "type": "object"
+        },
+        "parentRefs": {
+          "default": [],
+          "description": "Gateways the HTTPRoute attaches to.",
+          "items": {
+            "properties": {
+              "group": { "type": "string" },
+              "kind": { "type": "string" },
+              "name": { "type": "string" },
+              "namespace": { "type": "string" },
+              "port": { "type": "integer" },
+              "sectionName": { "type": "string" }
+            },
+            "required": ["name"],
+            "type": "object"
+          },
+          "title": "parentRefs",
+          "type": "array"
+        },
+        "hostnames": {
+          "default": [],
+          "description": "Hostnames matched by the HTTPRoute.",
+          "items": { "type": "string" },
+          "title": "hostnames",
+          "type": "array"
+        },
+        "rules": {
+          "description": "Routing rules. The backendRef is always the chart Service.",
+          "items": {
+            "additionalProperties": false,
+            "properties": {
+              "filters": { "items": { "type": "object" }, "type": "array" },
+              "matches": { "items": { "type": "object" }, "type": "array" },
+              "timeouts": { "type": "object" }
+            },
+            "type": "object"
+          },
+          "title": "rules",
+          "type": "array"
+        }
+      },
+      "required": [
+        "enabled",
+        "annotations",
+        "parentRefs",
+        "hostnames",
+        "rules"
+      ],
+      "title": "httpRoute",
+      "type": "object"
+    },
     "extraEnvVars": {
       "type": "object",
       "description": "Extra environment variables",

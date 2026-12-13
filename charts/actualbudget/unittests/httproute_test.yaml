@@ -1,0 +1,95 @@
+suite: test httproute
+
+templates:
+  - httproute.yaml
+
+tests:
+  - it: should be empty when httpRoute is not enabled
+    asserts:
+      - hasDocuments:
+          count: 0
+
+  - it: should render an HTTPRoute pointing at the service
+    set:
+      httpRoute.enabled: true
+      httpRoute.parentRefs:
+        - name: my-gateway
+          namespace: gateway-system
+          sectionName: https
+      httpRoute.hostnames:
+        - actualbudget.example.com
+    asserts:
+      - hasDocuments:
+          count: 1
+      - isKind:
+          of: HTTPRoute
+      - isAPIVersion:
+          of: gateway.networking.k8s.io/v1
+      - equal:
+          path: spec.parentRefs[0].name
+          value: my-gateway
+      - equal:
+          path: spec.parentRefs[0].sectionName
+          value: https
+      - equal:
+          path: spec.hostnames[0]
+          value: actualbudget.example.com
+      - equal:
+          path: spec.rules[0].matches[0].path.value
+          value: /
+      - equal:
+          path: spec.rules[0].backendRefs[0].port
+          value: 5006
+      - matchRegex:
+          path: spec.rules[0].backendRefs[0].name
+          pattern: actualbudget$
+
+  - it: should use the configured service port
+    set:
+      httpRoute.enabled: true
+      service.port: 8080
+    asserts:
+      - equal:
+          path: spec.rules[0].backendRefs[0].port
+          value: 8080
+
+  - it: should render annotations, filters and timeouts
+    set:
+      httpRoute.enabled: true
+      httpRoute.annotations:
+        example.com/foo: bar
+      httpRoute.rules:
+        - matches:
+            - path:
+                type: PathPrefix
+                value: /app
+          filters:
+            - type: URLRewrite
+              urlRewrite:
+                path:
+                  type: ReplacePrefixMatch
+                  replacePrefixMatch: /
+          timeouts:
+            request: 30s
+    asserts:
+      - equal:
+          path: metadata.annotations["example.com/foo"]
+          value: bar
+      - equal:
+          path: spec.rules[0].matches[0].path.value
+          value: /app
+      - equal:
+          path: spec.rules[0].filters[0].type
+          value: URLRewrite
+      - equal:
+          path: spec.rules[0].timeouts.request
+          value: 30s
+
+  - it: should omit parentRefs and hostnames when empty
+    set:
+      httpRoute.enabled: true
+    asserts:
+      - notExists:
+          path: spec.parentRefs
+      - notExists:
+          path: spec.hostnames
