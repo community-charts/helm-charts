@@ -111,6 +111,13 @@
               "title": "discoveryUrl",
               "type": "string"
             },
+            "serverHostname": {
+              "default": "",
+              "description": "Public URL of the server (e.g. https://actualbudget.example.com). Enables OpenID without the chart ingress. Defaults to the first ingress host.",
+              "required": [],
+              "title": "serverHostname",
+              "type": "string"
+            },
             "dicovertUrl": {
               "default": "",
               "deprecated": true,

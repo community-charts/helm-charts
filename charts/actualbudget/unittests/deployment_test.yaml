@@ -149,6 +149,46 @@ tests:
             secretRef:
               name: actualbudget-openid-secret
 
+  - it: should set openid environment variables when ingress is not enabled and serverHostname is set
+    set:
+      ingress:
+        enabled: false
+      login:
+        method: "openid"
+        allowedLoginMethods:
+          - openid
+        openid:
+          serverHostname: "https://actualbudget.example.com"
+          discoveryUrl: "https://openid.com/.well-known/openid-configuration"
+          existingSecret:
+            name: "openid-secret"
+            clientIdKey: "client-id"
+            clientSecretKey: "client-secret"
+    chart:
+      appVersion: 25.1.0
+    asserts:
+      - contains:
+          path: spec.template.spec.containers[?(@.name == "actualbudget")].envFrom
+          content:
+            secretRef:
+              name: actualbudget-openid-secret
+      - contains:
+          path: spec.template.spec.containers[?(@.name == "actualbudget")].env
+          content:
+            name: ACTUAL_OPENID_CLIENT_ID
+            valueFrom:
+              secretKeyRef:
+                name: openid-secret
+                key: client-id
+      - contains:
+          path: spec.template.spec.containers[?(@.name == "actualbudget")].env
+          content:
+            name: ACTUAL_OPENID_CLIENT_SECRET
+            valueFrom:
+              secretKeyRef:
+                name: openid-secret
+                key: client-secret
+
   - it: should set extra environment variables when extraEnvVars are set
     set:
       extraEnvVars:
