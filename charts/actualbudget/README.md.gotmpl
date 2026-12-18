@@ -61,7 +61,7 @@ persistence:
 The `actualbudget` Helm chart supports OpenID Connect (OIDC) for authentication with providers like Keycloak or Auth0. Please find full tested providers from [here](https://actualbudget.org/docs/config/oauth-auth/#tested-providers). Configure the `login.openid` settings in `values.yaml` or a `secrets.yaml` file to enable it. See the [Values](#values) table for all options, including `login.openid.tokenExpiration` (valid values: `"never"`, `"openid-provider"`, or seconds like `3600`).
 
 > **Important:** OIDC requires **all four** of these conditions to be true or it silently does nothing:
-> 1. `ingress.enabled: true`
+> 1. `ingress.enabled: true` or `login.openid.serverHostname` set
 > 2. `login.method: "openid"`
 > 3. `"openid"` present in `login.allowedLoginMethods`
 > 4. App version ≥ `25.1.0`
@@ -106,6 +106,14 @@ login:
       name: "actualbudget-openid-secret"
       clientIdKey: "clientId"
       clientSecretKey: "clientSecret"
+```
+
+Without the chart ingress (e.g. Gateway API), set `login.openid.serverHostname` to the server's public URL instead:
+
+```yaml
+login:
+  openid:
+    serverHostname: "https://actualbudget.example.com"
 ```
 
 ## Upgrading

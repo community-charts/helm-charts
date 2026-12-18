@@ -73,12 +73,12 @@ Three mutually exclusive primary methods (`login.method`):
 
 The OpenID Secret (`*-openid-secret`) and the `envFrom` injection in the Deployment only render when **all four** conditions are true:
 
-1. `ingress.enabled: true`
+1. `ingress.enabled: true` OR `login.openid.serverHostname` is set
 2. `login.method: "openid"`
 3. `"openid"` is present in `login.allowedLoginMethods`
 4. App version ≥ `25.1.0` — evaluated as `semverCompare ">=25.1.0"` against `image.tag` if set, otherwise `Chart.AppVersion`
 
-If any condition fails, zero OIDC-related resources are created and the deployment has no `envFrom` block.
+If any condition fails, zero OIDC-related resources are created and the deployment has no `envFrom` block. The gate is defined once as the `actualbudget.openidEnabled` helper in `_helpers.tpl` and used by both `secret.yaml` and `deployment.yaml`.
 
 ### OpenID Secret Contents
 
@@ -91,7 +91,7 @@ When the gate passes, `secret.yaml` creates `<release>-openid-secret` with these
 | `ACTUAL_OPENID_PROVIDER_NAME` | `login.openid.providerName` (default `"OpenID Connect"`) |
 | `ACTUAL_OPENID_CLIENT_ID` | `login.openid.clientId` — **only** when `existingSecret.name` is empty |
 | `ACTUAL_OPENID_CLIENT_SECRET` | `login.openid.clientSecret` — **only** when `existingSecret.name` is empty |
-| `ACTUAL_OPENID_SERVER_HOSTNAME` | Derived: `https://` + first ingress host when TLS is configured, `http://` otherwise |
+| `ACTUAL_OPENID_SERVER_HOSTNAME` | `login.openid.serverHostname` when set; otherwise derived: `https://` + first ingress host when TLS is configured, `http://` otherwise |
 | `ACTUAL_OPENID_DISCOVERY_URL` | `login.openid.discoveryUrl` (or legacy `dicovertUrl`) — when either is set |
 | `ACTUAL_OPENID_AUTHORIZATION_ENDPOINT` | `login.openid.authorizationEndpoint` — when no discovery URL |
 | `ACTUAL_OPENID_TOKEN_ENDPOINT` | `login.openid.tokenEndpoint` — when no discovery URL |

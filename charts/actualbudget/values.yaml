@@ -114,6 +114,8 @@ login:
     dicovertUrl: ""
     # -- This is the discovery url for the openid provider. For more information checkout: https://actualbudget.org/docs/config/oauth-auth/#actual_openid_discovery_url
     discoveryUrl: ""
+    # -- Public URL of the server (e.g. https://actualbudget.example.com). Enables OpenID without the chart ingress. Defaults to the first ingress host.
+    serverHostname: ""
     # -- This is the client id for the openid provider. If not set and existingSecret is set, the client id will be read from the existing secret. For more information checkout: https://actualbudget.org/docs/config/oauth-auth/#actual_openid_client_id
     clientId: ""
     # -- This is the client secret for the openid provider. If not set and existingSecret is set, the client secret will be read from the existing secret. For more information checkout: https://actualbudget.org/docs/config/oauth-auth/#actual_openid_client_secret
