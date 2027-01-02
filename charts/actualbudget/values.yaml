@@ -170,6 +170,14 @@ resources: {}
   #   cpu: 100m
   #   memory: 128Mi
 
+# -- This is to setup the startup probe more information can be found here: https://kubernetes.io/docs/tasks/configure-pod-container/configure-liveness-readiness-startup-probes/
+startupProbe: {}
+  # httpGet:
+  #   path: /
+  #   port: http
+  # periodSeconds: 5
+  # failureThreshold: 60
+
 # -- This is to setup the liveness probe more information can be found here: https://kubernetes.io/docs/tasks/configure-pod-container/configure-liveness-readiness-startup-probes/
 livenessProbe:
   httpGet:
