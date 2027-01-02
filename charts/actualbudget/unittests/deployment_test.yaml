@@ -400,3 +400,26 @@ tests:
   - it: should match snapshot of default values
     asserts:
       - matchSnapshot: { }
+
+  - it: should not set a startup probe by default
+    asserts:
+      - notExists:
+          path: spec.template.spec.containers[?(@.name == "actualbudget")].startupProbe
+
+  - it: should set the startup probe when configured
+    set:
+      startupProbe:
+        httpGet:
+          path: /
+          port: http
+        periodSeconds: 5
+        failureThreshold: 60
+    asserts:
+      - equal:
+          path: spec.template.spec.containers[?(@.name == "actualbudget")].startupProbe
+          value:
+            httpGet:
+              path: /
+              port: http
+            periodSeconds: 5
+            failureThreshold: 60

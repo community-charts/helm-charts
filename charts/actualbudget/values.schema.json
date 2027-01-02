@@ -864,6 +864,13 @@
       "title": "serviceAccount",
       "type": "object"
     },
+    "startupProbe": {
+      "additionalProperties": true,
+      "description": "This is to setup the startup probe more information can be found here: https://kubernetes.io/docs/tasks/configure-pod-container/configure-liveness-readiness-startup-probes/",
+      "required": [],
+      "title": "startupProbe",
+      "type": "object"
+    },
     "strategy": {
       "additionalProperties": true,
       "description": "This will set the deployment strategy more information can be found here: https://kubernetes.io/docs/concepts/workloads/controllers/deployment/#strategy",
